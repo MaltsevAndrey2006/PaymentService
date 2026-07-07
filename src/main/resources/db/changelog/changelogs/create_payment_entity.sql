@@ -6,7 +6,7 @@ CREATE TABLE payments
     id             SERIAL PRIMARY KEY,
     user_id        INTEGER        NOT NULL,
     order_id       INTEGER        NOT NULL,
-    status         VARCHAR(40),
+    status         VARCHAR(40)    NOT NULL,
     payment_amount DECIMAL(10, 2) NOT NULL,
     timestamp      TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at     TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
