@@ -2,8 +2,12 @@ spring:
   application:
     name: PaymentService
   datasource:
-    url: jdbc:postgresql://localhost:${DB_PORT}/${DB_NAME}
+    url: jdbc:postgresql://payment_db:${DB_PORT}/${DB_NAME}
     password: ${DB_PASSWORD}
     username: ${DB_USERNAME}
   liquibase:
-      change-log: classpath:/db/changelog/migrations.xml
+    change-log: classpath:/db/changelog/migrations.xml
+jwt:
+  public-key: ${PUBLIC_KEY}
+server:
+  port: 8090
