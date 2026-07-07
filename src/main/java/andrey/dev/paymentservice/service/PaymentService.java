@@ -4,6 +4,7 @@ import andrey.dev.paymentservice.entity.Payment;
 import andrey.dev.paymentservice.entity.dto.payment.PaymentDto;
 import andrey.dev.paymentservice.entity.dto.payment.PaymentRequest;
 import andrey.dev.paymentservice.enums.Status;
+import andrey.dev.paymentservice.exception.PaymentNotFoundException;
 import andrey.dev.paymentservice.mapper.PaymentDtoMapper;
 import andrey.dev.paymentservice.mapper.PaymentRequestMapper;
 import andrey.dev.paymentservice.repository.PaymentRepository;
@@ -30,7 +31,7 @@ public class PaymentService {
     private final Random random = new Random();
 
     public PaymentDto getPaymentById(Long id) {
-        return paymentRepository.findById(id).map(paymentDtoMapper::toPaymentDto).orElseThrow(RuntimeException::new);
+        return paymentRepository.findById(id).map(paymentDtoMapper::toPaymentDto).orElseThrow(PaymentNotFoundException::new);
     }
 
     public Page<PaymentDto> getAllPayments(Pageable pageable) {
