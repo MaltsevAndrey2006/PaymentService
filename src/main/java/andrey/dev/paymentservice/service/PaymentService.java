@@ -26,6 +26,7 @@ public class PaymentService {
     private final PaymentDtoMapper paymentDtoMapper;
     private final PaymentRequestMapper paymentRequestMapper;
     private final UserUtils userUtils;
+    private final ExternalAPIClientService externalAPIClientService;
 
     private final PaymentEventProducer eventProducer;
     private final Random random = new Random();
@@ -59,7 +60,7 @@ public class PaymentService {
 
         userUtils.checkAccessToUser(paymentRequest.getUserId());
 
-        int randomNumber = random.nextInt(100);
+        int randomNumber = externalAPIClientService.getRandom();
 
         Status status = (randomNumber % 2 == 0) ? Status.COMPLETED : Status.CANCELLED;
 

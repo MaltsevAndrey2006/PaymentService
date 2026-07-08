@@ -1,5 +1,6 @@
 package andrey.dev.paymentservice;
 
+import andrey.dev.paymentservice.client.ExternalAPIClient;
 import andrey.dev.paymentservice.entity.Payment;
 import andrey.dev.paymentservice.entity.dto.CreatePaymentEvent;
 import andrey.dev.paymentservice.entity.dto.payment.PaymentDto;
@@ -35,6 +36,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -60,6 +62,9 @@ class PaymentIntegrationTest {
     @MockitoBean
     private KafkaTemplate<String, CreatePaymentEvent> kafkaTemplate;
 
+    @MockitoBean
+    private ExternalAPIClient externalAPIClient;
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -68,6 +73,9 @@ class PaymentIntegrationTest {
 
         registry.add("jwt.public-key", () ->
                 "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApw5dWa07cGpJTTaWKTa4SMBAeMN72yolL6iXU1UrcLR/RQL9NgZW82tsnwKhSBh6Tv6VUdlSinChactldvqO18fRdnji7I9z4I3XcjZ3C7w5e2CC+acDxQK+2p8bs5Y/YdAp2ZJk1NPgYR8i1fa0JStEV4xxBwSldyfbywpOYOoiaQcG4C/n/+axqpyAaajSycQRgCGuSO9a1/JxoRN2prGPanfcFGpGxVB5HA7k1hIVmXMkVgyujpRddVgHrANe92R0zDHwNbaT9dgBjFX9MrGYufTOCafZWKv4GVUrr1ZGEwcAhlM+FBNMes7HBYMHcgbHx8hBen7+PpedgEEV5wIDAQAB");
+
+        registry.add("external.service.url", () -> "http://localhost:8088");
+
     }
 
     @Autowired
@@ -107,6 +115,10 @@ class PaymentIntegrationTest {
 
         jwtToken = generateToken(1L, "ADMIN");
 
+        Random random = new Random();
+
+        when(externalAPIClient.getExternalAIP()).thenReturn(random.nextInt());
+
         RecordMetadata metadata = new RecordMetadata(
                 new TopicPartition("create-payment", 0),
                 0, 0, 0, 0, 0);
@@ -115,6 +127,7 @@ class PaymentIntegrationTest {
 
         when(kafkaTemplate.send(anyString(), anyString(), any(CreatePaymentEvent.class)))
                 .thenReturn(CompletableFuture.completedFuture(sendResult));
+
     }
 
     @Test

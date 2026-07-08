@@ -11,3 +11,32 @@ jwt:
   public-key: ${PUBLIC_KEY}
 server:
   port: 8090
+external:
+  service:
+    url: ${EXTERNAL_SERVICE_URL}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      externalAPI-service:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        wait-duration-in-open-state: 5s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+  timelimiter:
+    instances:
+      externalAPI-service:
+        timeout-duration: 3s
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 5000
+        loggerLevel: full
+  circuitbreaker:
+    enabled: true

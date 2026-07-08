@@ -8,6 +8,7 @@ import andrey.dev.paymentservice.exception.PaymentNotFoundException;
 import andrey.dev.paymentservice.mapper.PaymentDtoMapper;
 import andrey.dev.paymentservice.mapper.PaymentRequestMapper;
 import andrey.dev.paymentservice.repository.PaymentRepository;
+import andrey.dev.paymentservice.service.ExternalAPIClientService;
 import andrey.dev.paymentservice.service.PaymentEventProducer;
 import andrey.dev.paymentservice.service.PaymentService;
 import andrey.dev.paymentservice.utils.UserUtils;
@@ -49,6 +50,9 @@ class PaymentServiceTest {
 
     @Mock
     private PaymentEventProducer eventProducer;
+
+    @Mock
+    private ExternalAPIClientService externalAPIClientService;
 
     @InjectMocks
     private PaymentService paymentService;
@@ -188,7 +192,7 @@ class PaymentServiceTest {
 
         when(paymentDtoMapper.toPaymentDto(payment))
                 .thenReturn(paymentDto);
-
+        when(externalAPIClientService.getRandom()).thenReturn(2);
         PaymentDto result =
                 paymentService.createPayment(paymentRequest);
 
